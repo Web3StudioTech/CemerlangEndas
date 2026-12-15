@@ -1345,17 +1345,13 @@ function launchApp(u){
     const ca=document.getElementById('custApp');
     if(ca){ca.style.display='flex';ca.style.flexDirection='column';}
     const h=new Date().getHours();
-    document.getElementById('custGreet').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
-    document.getElementById('custName').textContent=u.name;
-    const ini=u.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-    document.getElementById('profAva').textContent=ini;
-    document.getElementById('profNameD').textContent=u.name;
-    document.getElementById('profEmailD').textContent=u.email;
-    document.getElementById('pfName').value=u.name;
-    document.getElementById('pfComp').value=u.company||'';
-    document.getElementById('pfEmail').value=u.email;
-    document.getElementById('pfPhone').value=u.phone||'';
-    document.getElementById('pfAddr').value=u.addr||'';
+    const _set=function(id,v,prop){const e=document.getElementById(id);if(e)e[prop||'textContent']=v;};
+    _set('custGreet',h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋');
+    _set('custName',u.name||'');
+    const ini=String(u.name||u.email||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    _set('profAva',ini);_set('profName2',u.name||'');_set('profEmail2',u.email||'');
+    _set('pfName',u.name||'','value');_set('pfComp',u.company||'','value');_set('pfEmail',u.email||'','value');
+    _set('pfPhone',u.phone||'','value');_set('pfAddr',u.addr||'','value');
     loadOrdersRealtime(u);
     cNav('cHome',document.querySelector('.cNavItem'));
   } else if(u.role==='admin'){
