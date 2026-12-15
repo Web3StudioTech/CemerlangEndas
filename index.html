@@ -63,8 +63,8 @@ select.fInp{cursor:pointer}
 .warnBox p{font-size:.8rem;font-weight:700;color:var(--y3);line-height:1.55}
 .infoBox{background:var(--b2);border-radius:var(--rads);padding:11px 13px;margin-bottom:12px}
 .infoBox p{font-size:.8rem;font-weight:700;color:var(--b3);line-height:1.55}
-#toast{position:fixed;top:58px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--tx);color:#fff;border-radius:99px;padding:10px 22px;font-size:.84rem;font-weight:700;z-index:9999;transition:transform .28s;white-space:nowrap;box-shadow:var(--shl);max-width:88vw;text-align:center}
-#toast.show{transform:translateX(-50%) translateY(0)}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%) translateY(-200px);opacity:0;pointer-events:none;background:var(--tx);color:#fff;border-radius:18px;padding:11px 20px;font-size:.84rem;font-weight:700;z-index:9999;transition:transform .28s,opacity .2s;white-space:normal;box-shadow:var(--shl);width:max-content;max-width:90vw;text-align:center;line-height:1.4}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .modal{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
 .modal.show{display:flex}
 .mBox{background:var(--sur);border-radius:var(--rad) var(--rad) 0 0;padding:22px 20px 32px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shl)}
@@ -1405,6 +1405,11 @@ function loadOrdersRealtime(u){
     snap.forEach(function(d){orders.push({id:d.id,...d.data()});});
     orders.sort(function(a,b){return (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0);});
     renderCustomerOrders(orders,u);
+  },function(e){
+    console.error('orders listener',e);
+    const msg='<div style="text-align:center;padding:24px;color:#c62828;font-size:.85rem;font-weight:800">⚠️ Could not load orders<br><span style="font-weight:600;font-size:.76rem">'+esc(e.code||'')+' — '+esc(e.message)+'</span></div>';
+    ['homeActive','homeRecent','ordersList'].forEach(function(i){const el=document.getElementById(i);if(el)el.innerHTML=msg;});
+    toast('❌ Orders: '+(e.code||e.message));
   });
 }
 
@@ -1433,7 +1438,7 @@ function loadAdminOrdersRealtime(){
       if(txt.includes('Order'))renderAdmin('aOrders');
       else if(txt.includes('Dashboard'))renderAdmin('aODash');
     }
-  });
+  },function(e){console.error('admin orders',e);toast('❌ Orders: '+(e.code||e.message));});
 }
 
 function renderAdmin(sc){
@@ -1447,7 +1452,8 @@ function loadDriverJobsRealtime(u){
     const jobs=[];
     snap.forEach(function(d){jobs.push({id:d.id,...d.data()});});
     renderDriverJobs(jobs,u);
-  });
+  },function(e){console.error('driver jobs',e);toast('❌ Jobs: '+(e.code||e.message));
+    const jl=document.getElementById('drvJobList');if(jl)jl.innerHTML='<div class="dEmpty"><div class="e">⚠️</div><b>Could not load jobs</b>'+esc(e.code||e.message)+'</div>';});
 }
 
 // ══ PANEL SWITCHING ══
@@ -1877,7 +1883,8 @@ async function showODash(id){
       const dc=done?'done':active?'active':'pending',dt=done?'✓':active?'●':st.n;
       let acts='';
       if(active&&st.n===5)acts=`<div class="stageActs"><button class="btn btn-g btn-sm" onclick="custAccept('${o.id}')">✓ Accept Delivery</button></div>`;
-      if(active&&st.n===6)acts=`<div class="stageActs">
+      if(active&&st.n===6&&o.colReq)acts=`<div class="stageActs"><span style="font-size:.78rem;font-weight:800;color:var(--g1)">✓ Collection requested — driver will collect your bin</span></div>`;
+      else if(active&&st.n===6)acts=`<div class="stageActs">
         <button class="btn btn-g btn-sm" onclick="custRequestCollection('${o.id}')">📦 Request Collection</button>
         <a href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent('Hi, please arrange bin collection for order '+o.ref+'. Bin is full. Thank you.')}" target="_blank"><button class="btn btn-wa btn-sm">📱 WhatsApp Admin</button></a>
       </div>`;
@@ -1901,12 +1908,12 @@ async function showODash(id){
 }
 
 async function custAccept(id){
-  await _db.collection('orders').doc(id).update({stage:5});
+  await _db.collection('orders').doc(id).update({stage:6,colReq:false});
   notifyEvt(id,'custAccepted');
   toast('✅ Delivery accepted! Company has been notified.');showODash(id);
 }
 async function custRequestCollection(id){
-  await _db.collection('orders').doc(id).update({stage:6,status:'active'});
+  await _db.collection('orders').doc(id).update({stage:6,status:'active',colReq:true});
   notifyEvt(id,'colReq');
   toast('📦 Collection requested! Admin notified. WhatsApp them for urgent pickup.');showODash(id);
 }
@@ -2155,7 +2162,7 @@ function adminODash(o){
     const done=st.n<cur,active=st.n===cur,dc=done?'done':active?'active':'pending',dt=done?'✓':active?'●':st.n;
     let acts='';
     if(active&&st.n===2)acts=`<div class="asActs"><button class="abtn abtn-b" onclick="openAssign('${o.id}')">Assign Driver</button><button class="abtn abtn-g" onclick="adminSendConf('${o.id}')">Send Confirmation</button></div>`;
-    if(active&&st.n===6)acts=`<div class="asActs"><button class="abtn abtn-b" onclick="openAssign('${o.id}')">Assign Collection Driver</button></div>`;
+    if(active&&st.n===6)acts=o.colReq?`<div class="asActs"><button class="abtn abtn-b" onclick="openAssign('${o.id}')">Assign Collection Driver</button></div>`:`<div class="asActs"><span style="color:#6aaa7a;font-size:.72rem;font-weight:700">Waiting for customer to request collection</span></div>`;
     return`<div class="aStRow"><div class="asDot ${dc}">${dt}</div><div style="flex:1"><div class="asTitle">${st.title}</div><div class="asSub2">${st.sub}</div>${done?'<div style="color:#4a9a5a;font-size:.68rem;font-weight:700;margin-top:3px">✓ Done</div>':''}${active?'<div style="color:var(--y1);font-size:.68rem;font-weight:700;margin-top:3px">● Active</div>':''}${acts}</div></div>`;
   }).join('');
   const uid=o.id;
@@ -2427,10 +2434,10 @@ function pickDrv(id,name,row){
 async function confirmAssign(){
   if(!selDrv){toast('⚠️ Select a driver');return;}
   try{
-    await _db.collection('orders').doc(assignId).update({
-      driverId:selDrv.id,driverName:selDrv.name,
-      status:'confirmed',stage:3
-    });
+    const _ord=(window._adminOrders||[]).find(x=>x.id===assignId);
+    const _upd={driverId:selDrv.id,driverName:selDrv.name};
+    if(!_ord||(_ord.stage||1)<4){_upd.status='confirmed';_upd.stage=3;}
+    await _db.collection('orders').doc(assignId).update(_upd);
     notifyEvt(assignId,'assigned',{driverId:selDrv.id,driverName:selDrv.name});
     closeModal('assignModal');
     toast('🚛 '+selDrv.name+' assigned — driver notified in Driver portal!');
@@ -2458,12 +2465,13 @@ function drvJobCard(o){
   const ph=drvPhone(o.contact)||drvPhone(o.phone)||drvPhone(o.emergContact);
   const wa=ph?('https://wa.me/'+(ph.startsWith('0')?'6'+ph:ph.replace('+',''))):'';
   const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.addr||'');
-  const stepTxt={3:'New job · Accept?',4:'Deliver the bin',5:'Waiting for customer',6:'Collect the bin',7:'Close the case'}[st]||('Step '+st+' of 7');
+  const stepTxt={3:'New job · Accept?',4:'Deliver the bin',5:'Waiting for customer',6:(o.colReq?'Collect the bin':'Waiting for collection request'),7:'Close the case'}[st]||('Step '+st+' of 7');
   let go='';
   if(st<=3)go=`<button class="tkGo y" onclick="drvAccept('${o.id}')">✓ ACCEPT JOB</button><button class="tkNo" onclick="drvDecline('${o.id}')">Decline this job</button>`;
   else if(st===4)go=`<button class="tkGo g" onclick="openPhotoModal('delivery','${o.id}')">📸 MARK DELIVERED</button>`;
   else if(st===5)go=`<button class="tkGo w">⏳ Waiting for customer to accept</button>`;
-  else if(st===6)go=`<button class="tkGo g" onclick="openPhotoModal('collection','${o.id}')">📸 COLLECT &amp; SUBMIT PHOTOS</button>`;
+  else if(st===6&&o.colReq)go=`<button class="tkGo g" onclick="openPhotoModal('collection','${o.id}')">📸 COLLECT &amp; SUBMIT PHOTOS</button>`;
+  else if(st===6)go=`<button class="tkGo w">⏳ Waiting for customer to request collection</button>`;
   else if(st===7)go=`<button class="tkGo g" onclick="drvCloseCase('${o.id}')">🔒 CLOSE CASE</button>`;
   const seg=[1,2,3,4,5,6,7].map(n=>`<i class="${n<st?'d':n===st?'a':''}"></i>`).join('');
   const isColl=st>=6;
