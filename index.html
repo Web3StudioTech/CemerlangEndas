@@ -320,6 +320,12 @@ select.fInp{cursor:pointer}
 .dSw span{color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.08em}
 .dStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .dStat{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 6px;text-align:center}
+.dStat{cursor:pointer;transition:background .15s}.dStat.sel{background:rgba(245,166,35,.35);box-shadow:inset 0 0 0 2px var(--y1)}
+.dChipF{padding:7px 12px;border-radius:99px;background:#112b18;border:1px solid #1d4a2a;color:#9fd8b1;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.dChipF.sel{background:var(--y1);color:#111;border-color:var(--y1)}
+.dSec{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 9px;color:#7fd09a;font-size:.74rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.dSec span{background:#17361f;border-radius:99px;padding:2px 9px;color:#cfeedb}
+.dSec.hot{color:var(--y1)}.dSec.hot span{background:var(--y1);color:#111}
 .dStat b{display:block;color:#fff;font-size:1.35rem;font-weight:900;line-height:1}
 .dStat small{color:rgba(255,255,255,.6);font-size:.6rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .tk{background:#0d2013;border:1px solid #17361f;border-radius:20px;margin-bottom:14px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.3)}
@@ -707,12 +713,12 @@ document.addEventListener('DOMContentLoaded',function(){document.querySelectorAl
           <div class="dSw on" id="drvSw" onclick="drvToggleOnline()"><div class="trk"></div><span id="drvSwTx">ONLINE</span></div>
         </div>
         <div class="dStats">
-          <div class="dStat"><b id="dsNew">0</b><small>New</small></div>
-          <div class="dStat"><b id="dsAct">0</b><small>Active</small></div>
-          <div class="dStat"><b id="dsDone">0</b><small>Done</small></div>
+          <div class="dStat" onclick="drvSetFilter('new')" id="dfNew"><b id="dsNew">0</b><small>To approve</small></div>
+          <div class="dStat" onclick="drvSetFilter('deliver')" id="dfDeliver"><b id="dsAct">0</b><small>To deliver</small></div>
+          <div class="dStat" onclick="drvSetFilter('collect')" id="dfCollect"><b id="dsDone">0</b><small>To collect</small></div>
         </div>
       </div>
-      <div class="sLbl" style="color:#4a7a55">My Runs</div>
+      <div id="drvSummary" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px"></div>
       <div id="drvJobList"><div class="dEmpty"><div class="e">⏳</div>Loading jobs…</div></div>
     </div>
     <div id="dHistory" class="drvScr">
@@ -2456,15 +2462,42 @@ async function confirmAssign(){
 }
 
 // ══ DRIVER PORTAL ══
+var _drvFilter='',_drvJobs=[];
+function drvGroup(o){
+  var st=o.stage||1;
+  if(o.status==='completed')return 'done';
+  if(st<=3)return 'new';
+  if(st===4)return 'deliver';
+  if(st===5)return 'wait';
+  if(st===6)return o.colReq?'collect':'wait';
+  return 'collect';
+}
+function drvSetFilter(k){_drvFilter=(_drvFilter===k||k==='all')?'':k;renderDriverJobs(_drvJobs,null);}
 function renderDriverJobs(jobs,u){
-  const active=jobs.filter(o=>o.status!=='completed');
-  const done=jobs.filter(o=>o.status==='completed');
-  const banner=document.getElementById('drvNewJobBanner');
-  const newJobs=active.filter(o=>o.stage<=3);
-  if(banner)banner.style.display=newJobs.length>0?'flex':'none';
-  const _s=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};_s('dsNew',newJobs.length);_s('dsAct',active.length-newJobs.length);_s('dsDone',done.length);
-  const jobList=document.getElementById('drvJobList');
-  if(jobList)jobList.innerHTML=active.length?active.map(o=>drvJobCard(o)).join(''):'<div class="dEmpty"><div class="e">🚛</div><b>No runs assigned yet</b>New jobs from admin will appear here.</div>';
+  _drvJobs=jobs;
+  var G={new:[],deliver:[],wait:[],collect:[],done:[]};
+  jobs.forEach(function(o){G[drvGroup(o)].push(o);});
+  var active=jobs.filter(function(o){return o.status!=='completed'});
+  var done=G.done;
+  var banner=document.getElementById('drvNewJobBanner');
+  if(banner)banner.style.display=G.new.length>0?'flex':'none';
+  var _s=function(i,v){var e=document.getElementById(i);if(e)e.textContent=v};
+  _s('dsNew',G.new.length);_s('dsAct',G.deliver.length);_s('dsDone',G.collect.length);
+  [['dfNew','new'],['dfDeliver','deliver'],['dfCollect','collect']].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.classList.toggle('sel',_drvFilter===x[1]);});
+  var sum=document.getElementById('drvSummary');
+  if(sum){
+    var chips=[['','All',active.length],['new','🆕 To approve',G.new.length],['deliver','🚚 To deliver',G.deliver.length],['wait','⏳ Waiting customer',G.wait.length],['collect','📦 Ready to collect',G.collect.length]];
+    sum.innerHTML=chips.map(function(c){return '<div class="dChipF '+(_drvFilter===c[0]?'sel':'')+'" onclick="drvSetFilter(\''+(c[0]||'all')+'\')">'+c[1]+' · '+c[2]+'</div>'}).join('');
+  }
+  var TITLES={new:'🆕 New — waiting for your approval',collect:'📦 Ready for collection',deliver:'🚚 Approved — ready to deliver',wait:'⏳ Waiting for customer'};
+  var order=_drvFilter?[_drvFilter]:['new','collect','deliver','wait'];
+  var html='';
+  order.forEach(function(k){
+    var arr=G[k];if(!arr||!arr.length)return;
+    html+='<div class="dSec '+((k==='new'||k==='collect')?'hot':'')+'">'+TITLES[k]+'<span>'+arr.length+'</span></div>'+arr.map(function(o){return drvJobCard(o)}).join('');
+  });
+  var jobList=document.getElementById('drvJobList');
+  if(jobList)jobList.innerHTML=html||'<div class="dEmpty"><div class="e">🚛</div><b>'+(_drvFilter?'Nothing in this list':'No runs assigned yet')+'</b>'+(_drvFilter?'Tap "All" to see every job.':'New jobs from admin will appear here.')+'</div>';
   active.concat(done).forEach(function(o){chatListen(o.id);chatPaint(o.id);});
   const histList=document.getElementById('drvHistoryList');
   if(histList)histList.innerHTML=done.length?done.map(o=>`<div class="dJob done"><div class="djTop"><div><div class="djBin">${o.ico||'🏗'} ${o.bin}</div><div class="djRef">${o.ref}</div></div><span class="badge b-green">Done</span></div><div class="djMeta"><div class="djMR"><span class="ic">📅</span><span>${o.delDate}</span></div><div class="djMR"><span class="ic">📍</span><span class="val">${o.addr||'—'}</span></div></div></div>`).join(''):'<div style="text-align:center;padding:32px;color:#4a9a5a;font-size:.85rem;font-weight:700">No completed jobs yet</div>';
