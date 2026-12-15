@@ -785,6 +785,7 @@ firebase.initializeApp(firebaseConfig);
 const _auth = firebase.auth();
 const _db = firebase.firestore();
 // Secondary app: lets admin create accounts WITHOUT being logged out
+const APP_VERSION='2026.12.15-d';
 const _app2 = firebase.initializeApp(firebaseConfig,'Secondary');
 const _auth2 = _app2.auth();
 async function createAcct(em,pw){
@@ -1418,7 +1419,9 @@ function renderCustomerOrders(orders,u){
   const recent=orders.slice(0,3);
   document.getElementById('homeActive').innerHTML=active.length?active.map(oCardHTML).join(''):'<div style="font-size:.84rem;color:var(--tx3);font-weight:600;margin-bottom:10px">No active rentals</div>';
   document.getElementById('homeRecent').innerHTML=recent.length?recent.map(oCardHTML).join(''):'<div style="text-align:center;padding:24px;color:var(--tx3);font-size:.85rem;font-weight:700">No orders yet</div>';
+  window._ordCount=orders.length;
   document.getElementById('ordersList').innerHTML=orders.length?orders.map(oCardHTML).join(''):'<div style="text-align:center;padding:32px;color:var(--tx3);font-size:.88rem;font-weight:700">No orders placed yet</div>';
+  document.getElementById('ordersList').insertAdjacentHTML('beforeend','<div style="text-align:center;font-size:.62rem;color:var(--tx3);margin-top:18px;font-weight:700">v'+APP_VERSION+' · account …'+String(u.id||'').slice(-6)+' · '+orders.length+' order(s) found</div>');
   const up=active[0];
   document.getElementById('homeReminder').innerHTML=up?`<b>Reminder:</b> ${up.bin} delivery on ${up.delDate} · ${up.delTime}. Ensure site is accessible.`:'No upcoming deliveries.';
 }
