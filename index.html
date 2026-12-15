@@ -32,6 +32,9 @@ body{min-height:100%;min-height:-webkit-fill-available;font-family:var(--fn);col
 #brandBar{position:fixed;top:0;top:env(safe-area-inset-top);left:0;right:0;z-index:200;height:46px;background:#0f4526;display:none;align-items:center;justify-content:center;gap:9px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #brandBar.show{display:flex}
 #brandBar img{width:30px;height:30px;border-radius:8px}
+.bellBtn{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer;align-self:center;flex-shrink:0}
+#brandBar .bellBtn{position:absolute;right:10px;top:5px}
+.bellN{position:absolute;top:0;right:0;min-width:17px;height:17px;border-radius:99px;background:#e53935;color:#fff;font-size:.6rem;font-weight:900;align-items:center;justify-content:center;padding:0 4px;font-family:var(--fn)}
 #brandBar b{color:#fff;font-size:.95rem;font-weight:900}
 #brandBar small{color:rgba(255,255,255,.6);font-size:.6rem;font-weight:800;letter-spacing:.1em;display:block;line-height:1}
 .pTab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.45);cursor:pointer;border-bottom:3px solid transparent;transition:all .18s}
@@ -409,12 +412,13 @@ document.addEventListener('DOMContentLoaded',function(){document.querySelectorAl
   </div>
 </div>
 
-<div id="brandBar"><img data-logo="icon" alt=""><div><b>Cemerlang Endas</b><small>WASTE MANAGEMENT SOLUTIONS</small></div></div>
+<div id="brandBar"><img data-logo="icon" alt=""><div><b>Cemerlang Endas</b><small>WASTE MANAGEMENT SOLUTIONS</small></div><div class="bellBtn" onclick="openNotif()" title="Notifications">🔔<span class="bellN" style="display:none"></span></div></div>
 <div id="pBar" style="display:none">
   <img data-logo="icon" alt="" style="width:28px;height:28px;border-radius:7px;align-self:center;margin-left:10px">
   <div class="pTab on" onclick="switchPortal('cust',this)">👤 Customer</div>
   <div class="pTab" onclick="switchPortal('admin',this)">🏢 Admin</div>
   <div class="pTab" onclick="switchPortal('driver',this)">🚛 Driver</div>
+  <div class="bellBtn" style="margin-left:auto;margin-right:12px;position:relative" onclick="openNotif()" title="Notifications">🔔<span class="bellN" style="display:none"></span></div>
 </div>
 
 <!-- ██████ CUSTOMER ██████ -->
@@ -616,16 +620,17 @@ document.addEventListener('DOMContentLoaded',function(){document.querySelectorAl
       <div style="background:var(--g1);color:#fff;border-radius:var(--rad);padding:14px;margin-bottom:12px"><div style="display:flex;flex-wrap:wrap;gap:8px;font-size:.76rem;font-weight:700;opacity:.9" id="dashMeta"></div></div>
       <div class="sLbl">Order Progress</div>
       <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px"><div class="stageList" id="dashStages"></div></div>
-      <div class="sLbl">💬 Chat with Driver</div>
+      <div class="sLbl">💬 Order Chat</div>
       <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
         <div class="chatMsgs" id="dashChat"></div>
         <div class="chatRow"><input type="text" id="chatInp" placeholder="Type a message…" onkeypress="if(event.key==='Enter')sendChat()"><button class="chatSendBtn" onclick="sendChat()">➤</button></div>
       </div>
       <div class="sLbl">Documents</div>
-      <div style="display:flex;gap:9px;margin-bottom:20px">
+      <div style="display:flex;gap:9px;margin-bottom:9px">
         <button class="btn btn-ghost btn-sm" style="flex:1" onclick="showDoc('do')">📄 Delivery Order</button>
         <button class="btn btn-ghost btn-sm" style="flex:1" onclick="showDoc('inv')">🧾 Invoice</button>
       </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:20px" onclick="viewPhotos(curODash.id)">📷 View Delivery / Collection Photos</button>
     </div>
     <!-- Profile -->
     <div id="cProfile" class="cScr">
@@ -702,6 +707,13 @@ document.addEventListener('DOMContentLoaded',function(){document.querySelectorAl
     <div id="dMe" class="drvScr">
       <div style="color:#fff;font-size:1.2rem;font-weight:900;margin-bottom:6px">My Profile</div>
       <div id="drvMeBox" style="margin-bottom:18px"></div>
+      <div class="tk" style="padding:14px;margin-bottom:16px">
+        <div style="color:#fff;font-weight:900;font-size:.95rem;margin-bottom:10px">🔑 Change Password</div>
+        <input id="dpCur" type="password" placeholder="Current password" autocomplete="current-password" style="width:100%;padding:12px;margin-bottom:8px;background:#0a1a0f;border:1px solid #1d4a2a;border-radius:12px;color:#e6f4ea;font-family:var(--fn);font-size:.9rem;outline:none">
+        <input id="dpNew" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password" style="width:100%;padding:12px;margin-bottom:8px;background:#0a1a0f;border:1px solid #1d4a2a;border-radius:12px;color:#e6f4ea;font-family:var(--fn);font-size:.9rem;outline:none">
+        <input id="dpNew2" type="password" placeholder="Confirm new password" autocomplete="new-password" style="width:100%;padding:12px;margin-bottom:12px;background:#0a1a0f;border:1px solid #1d4a2a;border-radius:12px;color:#e6f4ea;font-family:var(--fn);font-size:.9rem;outline:none">
+        <button class="tkGo g" id="dpBtn" onclick="drvChangePass()">Update Password</button>
+      </div>
       <button class="tkGo w" style="background:#2a1212;color:#ff8a80;cursor:pointer" onclick="doLogout()">⎋ Log out</button>
     </div>
     <div class="drvNav">
@@ -717,10 +729,15 @@ document.addEventListener('DOMContentLoaded',function(){document.querySelectorAl
 <div class="modal" id="docModal"><div class="mBox"><span class="mClose" onclick="closeModal('docModal')">✕</span><div id="docContent"></div></div></div>
 <div class="modal" id="photoModal">
   <div class="mBox"><span class="mClose" onclick="closeModal('photoModal')">✕</span><h3 id="photoTitle">Submit Proof Photos</h3><div class="mSub">Upload 2 photos as proof</div>
-    <div class="photoGrid"><div class="photoSlot" id="ps1" onclick="fakePhoto('ps1')"><span style="font-size:1.4rem">📷</span>Photo 1<br><span style="font-size:.68rem">Tap to upload</span></div><div class="photoSlot" id="ps2" onclick="fakePhoto('ps2')"><span style="font-size:1.4rem">📷</span>Photo 2<br><span style="font-size:.68rem">Tap to upload</span></div></div>
+    <input type="file" id="photoFile" accept="image/*" capture="environment" style="display:none">
+    <div class="photoGrid"><div class="photoSlot" id="ps1" onclick="pickPhoto('ps1')"><span style="font-size:1.4rem">📷</span>Photo 1<br><span style="font-size:.68rem">Tap to upload</span></div><div class="photoSlot" id="ps2" onclick="pickPhoto('ps2')"><span style="font-size:1.4rem">📷</span>Photo 2<br><span style="font-size:.68rem">Tap to upload</span></div></div>
     <button class="btn btn-g btn-full" onclick="submitPhotos()">Submit & Confirm</button>
   </div>
 </div>
+<div class="modal" id="notifModal"><div class="mBox"><span class="mClose" onclick="closeModal('notifModal')">✕</span><h3>🔔 Notifications</h3>
+  <div style="display:flex;gap:8px;margin:8px 0 6px"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="readAllNotif()">Mark all read</button><button class="btn btn-ghost btn-sm" style="flex:1" onclick="enablePhoneAlerts()">Enable phone alerts</button></div>
+  <div id="notifList" style="max-height:55vh;overflow-y:auto"></div></div></div>
+<div class="modal" id="photoViewModal"><div class="mBox"><span class="mClose" onclick="closeModal('photoViewModal')">✕</span><h3>📷 Proof Photos</h3><div id="photoViewBody" style="max-height:65vh;overflow-y:auto"></div></div></div>
 <div class="modal" id="credModal">
   <div class="mBox"><span class="mClose" onclick="closeModal('credModal')">✕</span><h3>Customer Login Details</h3><div class="mSub" id="credSub">Share these details with your customer</div>
     <div class="credBox">
@@ -757,6 +774,15 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const _auth = firebase.auth();
 const _db = firebase.firestore();
+// Secondary app: lets admin create accounts WITHOUT being logged out
+const _app2 = firebase.initializeApp(firebaseConfig,'Secondary');
+const _auth2 = _app2.auth();
+async function createAcct(em,pw){
+  const c=await _auth2.createUserWithEmailAndPassword(em,pw);
+  const uid=c.user.uid;
+  await _auth2.signOut();
+  return {user:{uid:uid}};
+}
 
 // Make available globally
 window._auth = _auth;
@@ -1064,7 +1090,7 @@ async function doSelfReg(){
     const uid=cred.user.uid;
     return _db.collection('users').doc(uid).set({
       id:uid,role:'customer',name:name,company:comp||'',email:em,
-      phone:phone||'',addr:'',password:'',orders:[],active:true,
+      phone:phone||'',addr:'',orders:[],active:true,
       createdBy:'self',createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
   }).then(function(){
@@ -1092,6 +1118,7 @@ async function doForgot(){
 }
 
 async function doLogout(){
+  cleanupRealtime();
   if(unsubOrders){unsubOrders();unsubOrders=null;}
   if(unsubDrivers){unsubDrivers();unsubDrivers=null;}
   _auth.signOut();
@@ -1100,7 +1127,196 @@ async function doLogout(){
   toast('✅ Logged out successfully');
 }
 
+
+// ══════════ BACKEND HELPERS ══════════
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function fmtT(ts){try{var d=ts&&ts.toDate?ts.toDate():new Date();return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function waNum(t){var m=String(t||'').match(/\+?\d[\d\s-]{7,}\d/);if(!m)return '';var n=m[0].replace(/[^\d]/g,'');return n.startsWith('0')?'6'+n:n}
+
+// ── Optional email (EmailJS). Fill these 3 values to turn email ON. ──
+const EMAILJS={publicKey:'',serviceId:'',templateId:''};
+function sendEmail(to,subject,message){
+  if(!EMAILJS.publicKey||!EMAILJS.serviceId||!EMAILJS.templateId||!to)return;
+  function go(){try{emailjs.send(EMAILJS.serviceId,EMAILJS.templateId,{to_email:to,subject:subject,message:message},{publicKey:EMAILJS.publicKey});}catch(e){console.warn(e)}}
+  if(window.emailjs){go();return}
+  var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js';sc.onload=go;document.head.appendChild(sc);
+}
+
+// ── Chat (saved in Firestore: orders/{id}/messages) ──
+var _chatCache={},_chatUnsub={};
+function chatListen(oid){
+  if(_chatUnsub[oid])return;
+  _chatUnsub[oid]=_db.collection('orders').doc(oid).collection('messages').orderBy('ts').onSnapshot(function(sn){
+    _chatCache[oid]=sn.docs.map(function(d){return d.data()});chatPaint(oid);
+  },function(e){console.warn('chat',e)});
+}
+var ROLE_LBL={customer:'Customer',driver:'Driver',admin:'Admin'};
+function chatPaint(oid){
+  var msgs=_chatCache[oid]||[],el;
+  el=document.getElementById('dashChat');
+  if(el&&window._curChatOrder===oid){
+    el.innerHTML='<div class="chatMsg sys">Order chat — customer, driver &amp; admin</div>'+msgs.map(function(m){
+      var mine=m.from==='customer';
+      return '<div class="chatMsg '+(mine?'me':'them')+'">'+(mine?'':'<div class="cmSender">'+esc(ROLE_LBL[m.from]||m.from)+(m.name?' — '+esc(m.name):'')+'</div>')+esc(m.text)+'<div class="cmTime">'+fmtT(m.ts)+'</div></div>';
+    }).join('');el.scrollTop=el.scrollHeight;
+  }
+  el=document.getElementById('drvChat_'+oid);
+  if(el){
+    el.innerHTML='<div class="dCMsg sys">Order chat</div>'+msgs.map(function(m){
+      var mine=m.from==='driver';
+      return '<div class="dCMsg '+(mine?'me':'them')+'"><div class="cS">'+(mine?'You':esc(ROLE_LBL[m.from]||m.from))+'</div>'+esc(m.text)+'</div>';
+    }).join('');el.scrollTop=el.scrollHeight;
+  }
+  el=document.getElementById('acm_'+oid);
+  if(el){
+    el.innerHTML='<div class="acMsg cust"><div class="acSender">System</div>Order chat</div>'+msgs.map(function(m){
+      var mine=m.from==='admin';
+      return '<div class="acMsg '+(mine?'adm':'cust')+'"><div class="acSender">'+esc(ROLE_LBL[m.from]||m.from)+(m.name?' — '+esc(m.name):'')+'</div>'+esc(m.text)+'</div>';
+    }).join('');el.scrollTop=el.scrollHeight;
+  }
+}
+async function chatSend(oid,text){
+  if(!oid||!text)return;
+  try{
+    await _db.collection('orders').doc(oid).collection('messages').add({from:window._role,name:window._uname||'',text:text,ts:firebase.firestore.FieldValue.serverTimestamp()});
+    notifyEvt(oid,'chat',{_from:window._role,_text:text});
+  }catch(e){toast('❌ Message not sent: '+e.message);}
+}
+
+// ── Notifications (saved in Firestore: notifications) ──
+var _notifUn=[],_notifAll=[],_notifStore={};
+function stopNotifs(){_notifUn.forEach(function(u){try{u()}catch(e){}});_notifUn=[];_notifAll=[];_notifStore={};paintBell();}
+function startNotifs(u){
+  stopNotifs();
+  var qs=[_db.collection('notifications').where('toUid','==',u.id)];
+  if(u.role==='admin')qs.push(_db.collection('notifications').where('toRole','==','admin'));
+  qs.forEach(function(q,i){
+    var first=true;
+    _notifUn.push(q.onSnapshot(function(sn){
+      if(!first){sn.docChanges().forEach(function(c){if(c.type==='added'&&!c.doc.data().read)fireLocalAlert(c.doc.data())})}
+      first=false;
+      _notifStore[i]=sn.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+      _notifAll=[].concat.apply([],Object.keys(_notifStore).map(function(k){return _notifStore[k]}));
+      _notifAll.sort(function(a,b){return (b.ts&&b.ts.seconds||9e9)-(a.ts&&a.ts.seconds||9e9)});
+      paintBell();
+    },function(e){console.warn('notif',e)}));
+  });
+}
+function fireLocalAlert(n){
+  toast('🔔 '+n.title+' — '+n.body);
+  try{if(navigator.vibrate)navigator.vibrate(200);}catch(e){}
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification(n.title,{body:n.body});}catch(e){}
+}
+function paintBell(){
+  var c=_notifAll.filter(function(n){return !n.read}).length;
+  document.querySelectorAll('.bellN').forEach(function(b){b.textContent=c>9?'9+':c;b.style.display=c?'flex':'none'});
+}
+function openNotif(){
+  var box=document.getElementById('notifList');
+  box.innerHTML=_notifAll.length?_notifAll.slice(0,40).map(function(n){
+    var t=n.ts&&n.ts.toDate?n.ts.toDate().toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'now';
+    return '<div onclick="readNotif(\''+n.id+'\')" style="padding:11px 4px;border-bottom:1px solid var(--bdr);cursor:pointer;display:flex;gap:9px"><div style="width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0;background:'+(n.read?'transparent':'var(--y1)')+'"></div><div style="flex:1"><div style="font-weight:800;font-size:.86rem">'+esc(n.title)+'</div><div style="font-size:.8rem;color:var(--tx2);font-weight:600">'+esc(n.body)+'</div><div style="font-size:.68rem;color:var(--tx3);font-weight:700;margin-top:2px">'+t+'</div></div></div>';
+  }).join(''):'<div style="text-align:center;padding:30px;color:var(--tx3);font-weight:700">No notifications yet</div>';
+  document.getElementById('notifModal').classList.add('show');
+}
+async function readNotif(id){try{await _db.collection('notifications').doc(id).update({read:true})}catch(e){}}
+async function readAllNotif(){
+  var b=_db.batch(),n=0;_notifAll.forEach(function(x){if(!x.read){b.update(_db.collection('notifications').doc(x.id),{read:true});n++}});
+  if(n){try{await b.commit()}catch(e){}}toast('✅ All marked as read');
+}
+function enablePhoneAlerts(){
+  if(!('Notification' in window)){toast('⚠️ This browser does not support alerts');return}
+  Notification.requestPermission().then(function(p){toast(p==='granted'?'✅ Alerts enabled':'⚠️ Alerts blocked in browser settings')});
+}
+async function notify(t){
+  try{
+    if(t.toUid&&t.toUid===window._uid)return;
+    await _db.collection('notifications').add({toUid:t.toUid||null,toRole:t.toRole||null,title:t.title,body:t.body||'',orderId:t.orderId||'',read:false,ts:firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(e){console.warn('notify',e)}
+}
+var EVT={
+  placed:function(o){return [['admin','🆕 New order',o.custName+' ordered '+o.bin+' ('+o.ref+')']]},
+  accepted:function(o){return [['cust','✅ Order accepted','Your order '+o.ref+' is accepted. We are arranging a driver.']]},
+  confirmed:function(o){return [['cust','📱 Order confirmed','Order '+o.ref+' is confirmed. Delivery '+o.delDate+' · '+o.delTime]]},
+  assigned:function(o){return [['cust','🚛 Driver assigned',(o.driverName||'A driver')+' will deliver order '+o.ref],['drv','🆕 New job',o.ref+' · '+o.bin+' · '+(o.addr||'')]]},
+  drvAccepted:function(o){return [['cust','✅ Driver confirmed',(o.driverName||'Driver')+' accepted order '+o.ref],['admin','✅ Driver accepted',o.ref+' accepted by '+(o.driverName||'driver')]]},
+  declined:function(o){return [['admin','⚠️ Driver declined',o.ref+' was declined by '+(o.driverName||'driver')+' — please reassign']]},
+  delivered:function(o){return [['cust','📦 Bin delivered','Order '+o.ref+' delivered. Please open the app and accept delivery.'],['admin','📦 Bin delivered',o.ref+' delivered (photos uploaded)']]},
+  custAccepted:function(o){return [['admin','✅ Customer accepted',o.ref+' delivery accepted'],['drv','✅ Customer accepted',o.ref+' delivery accepted']]},
+  colReq:function(o){return [['admin','📦 Collection requested',o.ref+' — customer wants the bin collected'],['drv','📦 Collection requested',o.ref+' — please collect the bin']]},
+  collected:function(o){return [['cust','✅ Bin collected','Order '+o.ref+' bin collected. Thank you!'],['admin','✅ Bin collected',o.ref+' collected (photos uploaded)']]},
+  closed:function(o){return [['admin','🔒 Case closed',o.ref+' is closed'],['cust','🔒 Case closed','Order '+o.ref+' is closed. Thank you!']]},
+  chat:function(o){
+    var f=o._from,tx=(ROLE_LBL[f]||f)+': '+String(o._text).slice(0,80),out=[];
+    if(f!=='customer')out.push(['cust','💬 New message',tx]);
+    if(f!=='driver'&&o.driverId)out.push(['drv','💬 New message',tx]);
+    if(f!=='admin')out.push(['admin','💬 New message',o.ref+' — '+tx]);
+    return out;
+  }
+};
+async function notifyEvt(oid,evt,extra,pre){
+  try{
+    var o=pre;
+    if(!o){var sn=await _db.collection('orders').doc(oid).get();o=sn.data();}
+    if(!o)return;o=Object.assign({},o,extra||{});o.id=oid;
+    var list=EVT[evt]?EVT[evt](o):[];
+    for(var i=0;i<list.length;i++){
+      var who=list[i][0],title=list[i][1],body=list[i][2];
+      if(who==='admin')await notify({toRole:'admin',title:title,body:body,orderId:oid});
+      else if(who==='cust'){await notify({toUid:o.custId,title:title,body:body,orderId:oid});if(evt!=='chat')sendEmail(o.custEmail,title,body);}
+      else if(who==='drv'&&o.driverId)await notify({toUid:o.driverId,title:title,body:body,orderId:oid});
+    }
+  }catch(e){console.warn('notifyEvt',e)}
+}
+
+// ── Photos (compressed in the phone, saved in Firestore: orders/{id}/photos) ──
+var _photoData={};
+function pickPhoto(slot){window._photoSlot=slot;var f=document.getElementById('photoFile');f.value='';f.click();}
+function compressImg(file,max,q){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){
+      var k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k);
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',q));
+    };im.onerror=rej;im.src=r.result};
+    r.onerror=rej;r.readAsDataURL(file);
+  });
+}
+document.addEventListener('change',async function(e){
+  if(e.target.id!=='photoFile'||!e.target.files[0])return;
+  var slot=window._photoSlot,el=document.getElementById(slot);
+  try{
+    var data=await compressImg(e.target.files[0],900,.65);
+    _photoData[slot]=data;
+    el.className='photoSlot filled';
+    el.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">';
+  }catch(err){toast('❌ Could not read photo')}
+});
+async function viewPhotos(oid){
+  var box=document.getElementById('photoViewBody');box.innerHTML='<div style="padding:20px;text-align:center;font-weight:700">Loading…</div>';
+  document.getElementById('photoViewModal').classList.add('show');
+  try{
+    var sn=await _db.collection('orders').doc(oid).collection('photos').get();
+    if(sn.empty){box.innerHTML='<div style="padding:24px;text-align:center;color:var(--tx3);font-weight:700">No photos uploaded yet.</div>';return}
+    box.innerHTML=sn.docs.map(function(d){return '<div class="sLbl" style="margin-top:10px">'+(d.id==='delivery'?'📦 Delivery proof':'🔄 Collection proof')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+(d.data().imgs||[]).map(function(i){return '<img src="'+i+'" style="width:100%;border-radius:10px">'}).join('')+'</div>'}).join('');
+  }catch(e){box.innerHTML='<div style="padding:20px;color:#c62828;font-weight:700">'+esc(e.message)+'</div>'}
+}
+function cleanupRealtime(){
+  Object.keys(_chatUnsub).forEach(function(k){try{_chatUnsub[k]()}catch(e){}});_chatUnsub={};_chatCache={};
+  stopNotifs();
+}
+
+async function cleanupOldPasswords(){
+  try{
+    const snap=await _db.collection('users').get();
+    const b=_db.batch();let n=0;
+    snap.forEach(function(d){if(d.data().password!==undefined){b.update(d.ref,{password:firebase.firestore.FieldValue.delete()});n++;}});
+    if(n)await b.commit();
+  }catch(e){console.warn('pw cleanup',e);}
+}
 function launchApp(u){
+  window._role=u.role;window._uid=u.id;window._uname=u.name||'';
+  startNotifs(u);
   document.getElementById('loginPanel').style.display='none';
   const pBar=document.getElementById('pBar');
   if(u.role==='admin'){pBar?.classList.add('show');}
@@ -1132,6 +1348,7 @@ function launchApp(u){
     loadOrdersRealtime(u);
     cNav('cHome',document.querySelector('.cNavItem'));
   } else if(u.role==='admin'){
+    cleanupOldPasswords();
     showPanel('adminPanel');
     document.querySelectorAll('.pTab').forEach(t=>t.classList.remove('on'));
     document.querySelectorAll('.pTab')[1]?.classList.add('on');
@@ -1209,6 +1426,10 @@ function loadAdminOrdersRealtime(){
   });
 }
 
+function renderAdmin(sc){
+  _renderAdminOrig(sc);
+  (window._adminOrders||[]).forEach(function(o){chatListen(o.id);chatPaint(o.id);});
+}
 // ══ REAL-TIME DRIVER JOBS ══
 function loadDriverJobsRealtime(u){
   if(unsubOrders){unsubOrders();}
@@ -1593,7 +1814,7 @@ async function submitOrder(){
     ].filter(Boolean).join(', ');
     const ref='CE-'+new Date().getFullYear()+'-'+Math.floor(10000+Math.random()*90000);
     const orderData={
-      ref,custId:curUser.id,custName:curUser.name||curUser.email||'Customer',
+      ref,custId:curUser.id,custName:curUser.name||curUser.email||'Customer',custEmail:curUser.email||'',
       ico,svc:oSt.svc,bin:binName,
       plan:getDurLabel(),
       delDate:document.getElementById('oDD')?.textContent||'—',
@@ -1609,7 +1830,8 @@ async function submitOrder(){
       selectedSize:oSt.bin?.sizeName||'',
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
     };
-    await _db.collection('orders').add(orderData);
+    const _nref=await _db.collection('orders').add(orderData);
+    notifyEvt(_nref.id,'placed',null,orderData);
     btn.textContent='✓ Confirm & Place Order';btn.disabled=false;
     document.getElementById('oActBar')?.classList.remove('show');
     // Show success screen
@@ -1656,11 +1878,10 @@ async function showODash(id){
         ${active?'<div class="stageTime" style="color:var(--y3)">● In progress</div>':''}
         ${acts}</div></div>`;
     }).join('');
+    window._curChatOrder=o.id;
     const chat=document.getElementById('dashChat');
-    if(chat){
-      chat.innerHTML=`<div class="chatMsg sys">Order ${o.ref} created</div>`;
-      if(o.driverName)chat.innerHTML+=`<div class="chatMsg them"><div class="cmSender">Driver — ${o.driverName}</div>Hello, I am your driver. I will contact you 30 min before arrival.<div class="cmTime">Today</div></div>`;
-    }
+    if(chat)chat.innerHTML='<div class="chatMsg sys">Order '+esc(o.ref)+' created</div>';
+    chatListen(o.id);chatPaint(o.id);
     document.querySelectorAll('.cScr').forEach(s=>s.classList.remove('on'));
     document.getElementById('cODash')?.classList.add('on');
     document.querySelectorAll('.cNavItem').forEach(t=>t.classList.remove('on'));
@@ -1671,14 +1892,17 @@ async function showODash(id){
 
 async function custAccept(id){
   await _db.collection('orders').doc(id).update({stage:5});
+  notifyEvt(id,'custAccepted');
   toast('✅ Delivery accepted! Company has been notified.');showODash(id);
 }
 async function custRequestCollection(id){
   await _db.collection('orders').doc(id).update({stage:6,status:'active'});
+  notifyEvt(id,'colReq');
   toast('📦 Collection requested! Admin notified. WhatsApp them for urgent pickup.');showODash(id);
 }
 async function custClose(id){
   await _db.collection('orders').doc(id).update({stage:7,status:'completed'});
+  notifyEvt(id,'closed');
   toast('🔒 Case closed. Thank you for using Cemerlang Endas!');showODash(id);
 }
 
@@ -1699,15 +1923,8 @@ function goHome(){
 }
 
 function sendChat(){
-  const inp=document.getElementById('chatInp');const msg=inp?.value.trim();if(!msg)return;
-  const w=document.getElementById('dashChat');
-  const el=document.createElement('div');el.className='chatMsg me';
-  el.innerHTML=msg+'<div class="cmTime">Now</div>';
-  w?.appendChild(el);if(inp)inp.value='';if(w)w.scrollTop=w.scrollHeight;
-  setTimeout(()=>{
-    const r=document.createElement('div');r.className='chatMsg sys';r.textContent='Message delivered to driver';
-    w?.appendChild(r);if(w)w.scrollTop=w.scrollHeight;
-  },700);
+  const inp=document.getElementById('chatInp');const msg=inp?.value.trim();if(!msg||!curODash)return;
+  inp.value='';chatSend(curODash.id,msg);
 }
 
 // ══ DOCUMENTS ══
@@ -1795,7 +2012,7 @@ function adminNav(s,item){
   if(item)item.classList.add('on');renderAdmin(s);
 }
 
-function renderAdmin(sc){
+function _renderAdminOrig(sc){
   const orders=window._adminOrders||[];
   const el=document.getElementById('aMain');if(!el)return;
   const pending=orders.filter(o=>o.status==='pending');
@@ -1914,9 +2131,10 @@ Driver will call 30 min before arrival. Thank you.`);
     </div>
     <div class="arActs">
       ${o.status==='pending'?`<button class="abtn abtn-g" onclick="adminAccept('${o.id}')">✓ Accept</button><button class="abtn abtn-b" onclick="openAssign('${o.id}')">Assign Driver</button>`:`<button class="abtn abtn-b" onclick="openAssign('${o.id}')">Change Driver</button>`}
-      <a href="https://wa.me/?text=${waMsg}" target="_blank"><button class="abtn abtn-wa">📱 WhatsApp</button></a>
+      <a href="https://wa.me/${waNum(o.contact)}?text=${waMsg}" target="_blank"><button class="abtn abtn-wa">📱 WhatsApp</button></a>
       <button class="abtn abtn-ghost" onclick="adminShowDoc('${o.id}','inv')">🧾 Invoice</button>
       <button class="abtn abtn-ghost" onclick="adminShowDoc('${o.id}','do')">📄 D/O</button>
+      <button class="abtn abtn-ghost" onclick="viewPhotos('${o.id}')">📷 Photos</button>
     </div>
   </div>`;
 }
@@ -1949,10 +2167,12 @@ function adminODash(o){
 
 async function adminAccept(id){
   await _db.collection('orders').doc(id).update({status:'confirmed',stage:2});
+  notifyEvt(id,'accepted');
   toast('✅ Order accepted! Customer notified — arranging driver.');
 }
 async function adminSendConf(id){
   await _db.collection('orders').doc(id).update({stage:3});
+  notifyEvt(id,'confirmed');
   toast('📱 Confirmation sent to customer!');renderAdmin('aODash');
 }
 function adminShowDoc(id,type){
@@ -1969,9 +2189,7 @@ function adminToggleChat(uid,btn){
 }
 function adminChatSend(uid){
   const inp=document.getElementById('aci_'+uid),msg=inp?.value.trim();if(!msg)return;
-  const w=document.getElementById('acm_'+uid);
-  const el=document.createElement('div');el.className='acMsg adm';el.textContent='Admin: '+msg;
-  w?.appendChild(el);if(inp)inp.value='';if(w)w.scrollTop=w.scrollHeight;
+  inp.value='';chatSend(uid,msg);
 }
 function toggleNotif(on){toast(on?'Mode B: Auto simultaneous ON':'Mode A: Manual confirmation ON');}
 
@@ -1994,11 +2212,11 @@ async function adminRegCust(){
   if(!pw||pw.length<8){toast('⚠️ Password min 8 chars');return;}
   try{
     // Create Firebase Auth account
-    const cred=await _auth.createUserWithEmailAndPassword(em,pw);
+    const cred=await createAcct(em,pw);
     const uid=cred.user.uid;
     await _db.collection('users').doc(uid).set({
       id:uid,role:'customer',name:name,company:comp||'',email:em,
-      phone:phone||'',addr:addr||'',password:pw,
+      phone:phone||'',addr:addr||'',
       orders:[],active:true,createdBy:'admin',
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
@@ -2123,7 +2341,7 @@ async function adminAddDriver(){
   if(!pw||pw.length<8){toast('⚠️ Password min 8 characters');return;}
   try{
     // Create Firebase Auth for driver
-    const cred=await _auth.createUserWithEmailAndPassword(em,pw);
+    const cred=await createAcct(em,pw);
     const uid=cred.user.uid;
     const driverData={
       id:uid,name:name,email:em,phone:phone,
@@ -2139,7 +2357,7 @@ async function adminAddDriver(){
     await _db.collection('drivers').doc(uid).set(driverData);
     await _db.collection('users').doc(uid).set({
       id:uid,role:'driver',name:name,email:em,phone:phone,
-      company:'',addr:'',password:pw,orders:[],active:true,
+      company:'',addr:'',orders:[],active:true,
       createdBy:'admin',vtype:vtype,plate:plate,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
@@ -2203,6 +2421,7 @@ async function confirmAssign(){
       driverId:selDrv.id,driverName:selDrv.name,
       status:'confirmed',stage:3
     });
+    notifyEvt(assignId,'assigned',{driverId:selDrv.id,driverName:selDrv.name});
     closeModal('assignModal');
     toast('🚛 '+selDrv.name+' assigned — driver notified in Driver portal!');
   }catch(e){toast('❌ Error: '+e.message);}
@@ -2218,6 +2437,7 @@ function renderDriverJobs(jobs,u){
   const _s=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};_s('dsNew',newJobs.length);_s('dsAct',active.length-newJobs.length);_s('dsDone',done.length);
   const jobList=document.getElementById('drvJobList');
   if(jobList)jobList.innerHTML=active.length?active.map(o=>drvJobCard(o)).join(''):'<div class="dEmpty"><div class="e">🚛</div><b>No runs assigned yet</b>New jobs from admin will appear here.</div>';
+  active.concat(done).forEach(function(o){chatListen(o.id);chatPaint(o.id);});
   const histList=document.getElementById('drvHistoryList');
   if(histList)histList.innerHTML=done.length?done.map(o=>`<div class="dJob done"><div class="djTop"><div><div class="djBin">${o.ico||'🏗'} ${o.bin}</div><div class="djRef">${o.ref}</div></div><span class="badge b-green">Done</span></div><div class="djMeta"><div class="djMR"><span class="ic">📅</span><span>${o.delDate}</span></div><div class="djMR"><span class="ic">📍</span><span class="val">${o.addr||'—'}</span></div></div></div>`).join(''):'<div style="text-align:center;padding:32px;color:#4a9a5a;font-size:.85rem;font-weight:700">No completed jobs yet</div>';
 }
@@ -2265,6 +2485,27 @@ function drvJobCard(o){
     </div></details>
   </div>`;
 }
+async function drvChangePass(){
+  const cur=document.getElementById('dpCur').value,n1=document.getElementById('dpNew').value,n2=document.getElementById('dpNew2').value;
+  if(!cur){toast('⚠️ Enter your current password');return;}
+  if(n1.length<8){toast('⚠️ New password must be at least 8 characters');return;}
+  if(n1!==n2){toast('⚠️ New passwords do not match');return;}
+  if(n1===cur){toast('⚠️ New password must be different');return;}
+  const btn=document.getElementById('dpBtn');btn.disabled=true;btn.textContent='Updating…';
+  try{
+    const u=_auth.currentUser;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur));
+    await u.updatePassword(n1);
+    ['dpCur','dpNew','dpNew2'].forEach(function(i){document.getElementById(i).value=''});
+    toast('✅ Password updated! Use it next time you log in.');
+  }catch(e){
+    if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')toast('❌ Current password is incorrect');
+    else if(e.code==='auth/too-many-requests')toast('⚠️ Too many tries. Wait a few minutes.');
+    else toast('❌ '+e.message);
+  }
+  btn.disabled=false;btn.textContent='Update Password';
+}
+
 async function drvToggleOnline(){
   const sw=document.getElementById('drvSw');const on=!sw.classList.contains('on');
   sw.classList.toggle('on',on);document.getElementById('drvSwTx').textContent=on?'ONLINE':'OFFLINE';
@@ -2274,19 +2515,22 @@ async function drvToggleOnline(){
 let curPhotoOrderId='';
 async function drvAccept(id){
   await _db.collection('orders').doc(id).update({stage:4});
+  notifyEvt(id,'drvAccepted');
   toast('✅ Job accepted! Admin & customer have been notified.');
 }
 async function drvDecline(id){
+  await notifyEvt(id,'declined');
   await _db.collection('orders').doc(id).update({driverId:null,driverName:null,stage:2,status:'pending'});
   toast('Job declined. Admin notified.');
 }
 async function drvCloseCase(id){
   await _db.collection('orders').doc(id).update({stage:7,status:'completed'});
+  notifyEvt(id,'closed');
   toast('🔒 Case closed! Company notified.');
 }
 
 function openPhotoModal(ctx,id){
-  photoCtx=ctx;curPhotoOrderId=id;photoCnt=0;
+  photoCtx=ctx;curPhotoOrderId=id;photoCnt=0;_photoData={};
   ['ps1','ps2'].forEach(pid=>{
     const el=document.getElementById(pid);
     if(el){el.className='photoSlot';el.innerHTML='<span style="font-size:1.4rem">📷</span>'+(pid==='ps1'?'Photo 1':'Photo 2')+'<br><span style="font-size:.68rem">Tap to upload</span>';}
@@ -2294,29 +2538,26 @@ function openPhotoModal(ctx,id){
   document.getElementById('photoTitle').textContent=ctx==='delivery'?'Delivery Proof Photos':'Collection Proof Photos';
   document.getElementById('photoModal')?.classList.add('show');
 }
-function fakePhoto(id){
-  const el=document.getElementById(id);
-  if(el){el.className='photoSlot filled';el.innerHTML='<span style="font-size:1.4rem">✅</span>Photo uploaded<br><span style="font-size:.68rem">Tap to replace</span>';}
-  photoCnt=document.querySelectorAll('.photoSlot.filled').length;
-}
+function fakePhoto(id){pickPhoto(id);}
 async function submitPhotos(){
-  if(photoCnt<2){toast('⚠️ Upload both photos first');return;}
-  closeModal('photoModal');
+  const imgs=['ps1','ps2'].map(k=>_photoData[k]).filter(Boolean);
+  if(imgs.length<2){toast('⚠️ Take both photos first');return;}
+  const oid=curPhotoOrderId,ctx=photoCtx;
   try{
-    const newStage=photoCtx==='delivery'?5:7;
+    await _db.collection('orders').doc(oid).collection('photos').doc(ctx).set({imgs:imgs,by:window._uid,ts:firebase.firestore.FieldValue.serverTimestamp()});
+    const newStage=ctx==='delivery'?5:7;
     const updates={stage:newStage};
-    if(photoCtx==='collection'){updates.status='completed';}
-    await _db.collection('orders').doc(curPhotoOrderId).update(updates);
-    toast(photoCtx==='delivery'?'📸 Delivery confirmed! Customer & company notified.':'📸 Collection done! Case closed.');
+    if(ctx==='collection'){updates.status='completed';}
+    await _db.collection('orders').doc(oid).update(updates);
+    closeModal('photoModal');
+    notifyEvt(oid,ctx==='delivery'?'delivered':'collected');
+    toast(ctx==='delivery'?'📸 Delivery confirmed! Customer & company notified.':'📸 Collection done! Case closed.');
   }catch(e){toast('❌ Error: '+e.message);}
 }
 
 function drvChat(chatId,inputId){
   const inp=document.getElementById(inputId),msg=inp?.value.trim();if(!msg)return;
-  const w=document.getElementById(chatId);
-  const el=document.createElement('div');el.className='dCMsg me';el.innerHTML='<div class="cS">You</div>'+msg;
-  w?.appendChild(el);if(inp)inp.value='';if(w)w.scrollTop=w.scrollHeight;
-  setTimeout(()=>{const r=document.createElement('div');r.className='dCMsg sys';r.textContent='Sent';w?.appendChild(r);if(w)w.scrollTop=w.scrollHeight;},600);
+  inp.value='';chatSend(chatId.replace('drvChat_',''),msg);
 }
 function drvNavFn(id,tab){
   document.querySelectorAll('.drvScr').forEach(s=>{s.classList.remove('on');s.style.display='none';});
