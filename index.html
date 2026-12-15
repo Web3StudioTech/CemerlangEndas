@@ -63,8 +63,13 @@ select.fInp{cursor:pointer}
 .warnBox p{font-size:.8rem;font-weight:700;color:var(--y3);line-height:1.55}
 .infoBox{background:var(--b2);border-radius:var(--rads);padding:11px 13px;margin-bottom:12px}
 .infoBox p{font-size:.8rem;font-weight:700;color:var(--b3);line-height:1.55}
-#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%) translateY(-200px);opacity:0;pointer-events:none;background:var(--tx);color:#fff;border-radius:18px;padding:11px 20px;font-size:.84rem;font-weight:700;z-index:9999;transition:transform .28s,opacity .2s;white-space:normal;box-shadow:var(--shl);width:max-content;max-width:90vw;text-align:center;line-height:1.4}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);top:auto;transform:translateX(-50%) translateY(40px);opacity:0;pointer-events:none;background:var(--tx);color:#fff;border-radius:16px;padding:11px 20px;font-size:.84rem;font-weight:700;z-index:9999;transition:transform .25s,opacity .2s;white-space:normal;box-shadow:var(--shl);width:max-content;max-width:90vw;text-align:center;line-height:1.4}
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#alertCard{position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);right:14px;width:min(350px,calc(100vw - 28px));background:#fff;color:var(--tx);border-left:6px solid var(--y1);border-radius:14px;padding:13px 15px;box-shadow:0 10px 32px rgba(0,0,0,.35);z-index:9998;transform:translateX(130%);opacity:0;pointer-events:none;transition:transform .3s,opacity .25s;cursor:pointer;font-family:var(--fn)}
+#alertCard.show{transform:translateX(0);opacity:1;pointer-events:auto}
+#alertCard b{display:block;font-size:.88rem;font-weight:900;margin-bottom:3px}
+#alertCard span{display:block;font-size:.8rem;font-weight:600;color:var(--tx2);line-height:1.4}
+#alertCard small{display:block;margin-top:5px;font-size:.66rem;font-weight:800;color:var(--g1);letter-spacing:.06em}
 .modal{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
 .modal.show{display:flex}
 .mBox{background:var(--sur);border-radius:var(--rad) var(--rad) 0 0;padding:22px 20px 32px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shl)}
@@ -765,6 +770,7 @@ document.addEventListener('DOMContentLoaded',function(){document.querySelectorAl
   </div>
 </div>
 <div id="toast"></div>
+<div id="alertCard" onclick="hideAlertCard();openNotif()"><b id="acTitle"></b><span id="acBody"></span><small>TAP TO OPEN</small></div>
 
 
 <!-- Firebase SDKs -->
@@ -1213,8 +1219,14 @@ function startNotifs(u){
     },function(e){console.warn('notif',e)}));
   });
 }
+function showAlertCard(t,b){
+  var c=document.getElementById('alertCard');if(!c)return;
+  document.getElementById('acTitle').textContent=t;document.getElementById('acBody').textContent=b;
+  c.classList.add('show');clearTimeout(c._t);c._t=setTimeout(hideAlertCard,6000);
+}
+function hideAlertCard(){var c=document.getElementById('alertCard');if(c)c.classList.remove('show');}
 function fireLocalAlert(n){
-  toast('🔔 '+n.title+' — '+n.body);
+  showAlertCard(n.title,n.body);
   try{if(navigator.vibrate)navigator.vibrate(200);}catch(e){}
   try{if('Notification' in window&&Notification.permission==='granted')new Notification(n.title,{body:n.body});}catch(e){}
 }
